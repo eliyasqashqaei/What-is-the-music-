@@ -1,0 +1,124 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag name (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate Android project directory
+        id: locate
+        shell: bash
+        run: |
+          if [ -f "settings.gradle.kts" ] && [ -f "app/build.gradle.kts" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "what-is-this-music/settings.gradle.kts" ] && [ -f "what-is-this-music/app/build.gradle.kts" ]; then
+            echo "dir=what-is-this-music" >> "$GITHUB_OUTPUT"
+          else
+            echo "Could not find Android project root." >&2
+            exit 1
+          fi
+
+      - name: Determine release tag
+        id: tag
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag_name }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "name=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Ensure debug keystore exists
+        working-directory: ${{ steps.locate.outputs.dir }}
+        shell: bash
+        run: |
+          if [ ! -f "debug.keystore" ]; then
+            if [ -f "debug.keystore.base64" ]; then
+              base64 -d debug.keystore.base64 > debug.keystore
+            else
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+
+      - name: Build installable APK
+        working-directory: ${{ steps.locate.outputs.dir }}
+        shell: bash
+        run: |
+          if [ -f "gradlew" ] && [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+            chmod +x gradlew
+            ./gradlew :app:assembleDebug --stacktrace
+          else
+            gradle :app:assembleDebug --stacktrace
+          fi
+
+      - name: Prepare APK asset
+        id: apk
+        working-directory: ${{ steps.locate.outputs.dir }}
+        shell: bash
+        run: |
+          APK_SRC=$(find app/build/outputs/apk/debug -maxdepth 1 -name "*.apk" | head -n 1)
+          if [ -z "$APK_SRC" ]; then
+            echo "APK file not found after build." >&2
+            exit 1
+          fi
+          OUT_NAME="what-is-this-music-${{ steps.tag.outputs.name }}.apk"
+          cp "$APK_SRC" "${GITHUB_WORKSPACE}/${OUT_NAME}"
+          echo "file=${GITHUB_WORKSPACE}/${OUT_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: what-is-this-music-apk
+          path: ${{ steps.apk.outputs.file }}
+
+      - name: Create GitHub Release and attach APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: "What is this music? ${{ steps.tag.outputs.name }}"
+          body: |
+            نسخه قابل نصب اپلیکیشن اندروید **What is this music?** (رابط فارسی و راست‌به‌چپ).
+
+            - تشخیص آهنگ از طریق **میکروفون**، **فایل صوتی/ویدیویی** و **لینک**
+            - پس از نصب، کلید شخصی AudD API را در بخش **تنظیمات** اپ وارد کنید (هیچ کلید پیش‌فرضی داخل کد وجود ندارد).
+          files: ${{ steps.apk.outputs.file }}
