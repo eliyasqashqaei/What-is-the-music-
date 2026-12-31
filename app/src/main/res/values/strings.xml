@@ -1,0 +1,127 @@
+<resources>
+    <string name="app_name">What is this music?</string>
+
+    <!-- Navigation -->
+    <string name="nav_microphone">میکروفون</string>
+    <string name="nav_file">فایل</string>
+    <string name="nav_link">لینک</string>
+    <string name="action_settings">تنظیمات</string>
+    <string name="action_close">بستن</string>
+    <string name="action_cancel">انصراف</string>
+    <string name="action_retry">تلاش دوباره</string>
+    <string name="action_open_settings">باز کردن تنظیمات</string>
+    <string name="action_go_to_file">رفتن به بخش فایل</string>
+    <string name="action_share">اشتراک‌گذاری</string>
+    <string name="action_recognize_another">تشخیص آهنگ دیگر</string>
+
+    <!-- Global banners & categories -->
+    <string name="api_key_missing_banner_title">کلید شخصی تشخیص آهنگ تنظیم نشده است</string>
+    <string name="api_key_missing_banner_body">برای تشخیص واقعی آهنگ، کلید شخصی سرویس AudD را در بخش تنظیمات وارد کنید.</string>
+    <string name="supported_categories_label">پشتیبانی یکسان از آهنگ‌های ایرانی، رپ، ریمیکس، خارجی و هوش مصنوعی</string>
+
+    <!-- Microphone Screen -->
+    <string name="mic_headline">گوش دادن به موسیقی اطراف</string>
+    <string name="mic_subtitle">گوشی را نزدیک منبع صدا بگیرید تا چند ثانیه ضبط و شناسایی شود.</string>
+    <string name="mic_duration_label">مدت ضبط</string>
+    <string name="mic_duration_seconds">%1$d ثانیه</string>
+    <string name="mic_tap_to_start">برای شروع تشخیص لمس کنید</string>
+    <string name="mic_recording_status">در حال ضبط صدا… %1$d از %2$d ثانیه</string>
+    <string name="mic_analyzing_status">در حال تشخیص نام آهنگ…</string>
+    <string name="mic_stop_and_recognize">توقف و تشخیص همین حالا</string>
+    <string name="mic_permission_title">نیاز به دسترسی میکروفون</string>
+    <string name="mic_permission_body">برای شنیدن موسیقی اطراف و تشخیص نام آهنگ، لطفاً دسترسی میکروفون را مجاز کنید.</string>
+    <string name="mic_permission_grant">اجازه دسترسی میکروفون</string>
+    <string name="mic_permission_open_app_settings">باز کردن تنظیمات گوشی</string>
+    <string name="mic_not_available">این دستگاه میکروفون ندارد. می‌توانید از بخش «فایل» یا «لینک» استفاده کنید.</string>
+    <string name="mic_tip">برای نتیجه بهتر، بخش واضح و پرصدای آهنگ (مثل ترجیع‌بند) را پخش کنید.</string>
+
+    <!-- File Screen -->
+    <string name="file_headline">تشخیص از فایل صوتی یا ویدیو</string>
+    <string name="file_subtitle">اگر ۱۲ ثانیه اول جواب نداد، بخش‌های دیگر فایل به صورت خودکار امتحان می‌شوند.</string>
+    <string name="file_pick_button">انتخاب فایل صوتی یا ویدیو</string>
+    <string name="file_change_button">تغییر فایل</string>
+    <string name="file_start_recognition">شروع تشخیص آهنگ</string>
+    <string name="file_try_another_segment">امتحان تکه دیگر از فایل</string>
+    <string name="file_scanning_segment">در حال بررسی بخش %1$d از %2$d (%3$s تا %4$s)…</string>
+    <string name="file_extracting_segment">در حال استخراج صدای بخش %1$d از %2$d…</string>
+    <string name="file_manual_start_label">شروع دستی از دقیقه و ثانیه:</string>
+    <string name="file_manual_recognize">بررسی فقط این تکه ۱۲ ثانیه‌ای</string>
+    <string name="file_selected_label">فایل انتخاب‌شده</string>
+    <string name="file_duration_value">مدت: %1$s</string>
+    <string name="file_unknown_duration">نامشخص</string>
+    <string name="file_tip">پشتیبانی از MP3، M4A، AAC، WAV، OGG، FLAC، MP4، MOV و سایر فرمت‌های رایج گوشی.</string>
+    <string name="file_read_error">امکان خواندن این فایل وجود ندارد. مطمئن شوید فایل سالم است و دوباره انتخاب کنید.</string>
+    <string name="file_no_audio_track">در این فایل هیچ مسیر صوتی معتبری پیدا نشد.</string>
+    <string name="file_too_large_error">حجم فایل برای ارسال مستقیم زیاد است و امکان برش صدا در این فرمت وجود نداشت. لطفاً فایل کوتاه‌تری امتحان کنید.</string>
+    <string name="file_auto_segments_hint">ترتیب بررسی خودکار: ۱۲ ثانیه اول، سپس بخش‌های میانی و پایانی</string>
+
+    <!-- Link Screen -->
+    <string name="link_headline">تشخیص آهنگ از لینک ویدیو</string>
+    <string name="link_subtitle">لینک یوتیوب، اینستاگرام، تیک‌تاک یا لینک مستقیم صوتی/ویدیویی را وارد کنید.</string>
+    <string name="link_field_label">لینک ویدیو یا فایل صوتی</string>
+    <string name="link_field_placeholder">https://…</string>
+    <string name="link_paste_button">چسباندن</string>
+    <string name="link_clear_button">پاک کردن</string>
+    <string name="link_submit_button">تشخیص آهنگ از لینک</string>
+    <string name="link_analyzing_status">در حال ارسال لینک و بررسی صدا…</string>
+    <string name="link_platform_youtube">یوتیوب</string>
+    <string name="link_platform_instagram">اینستاگرام</string>
+    <string name="link_platform_tiktok">تیک‌تاک</string>
+    <string name="link_platform_direct">لینک مستقیم</string>
+    <string name="link_platform_hint">بعضی از لینک‌های یوتیوب، اینستاگرام و تیک‌تاک اجازه خواندن مستقیم صدا را نمی‌دهند. اگر خطا گرفتید، ویدیو را ذخیره کرده و از بخش «فایل» استفاده کنید.</string>
+    <string name="link_invalid_url">لطفاً یک لینک معتبر که با https:// یا http:// شروع می‌شود وارد کنید.</string>
+    <string name="link_read_failed">امکان خواندن مستقیم صدا از این لینک وجود ندارد (ممکن است سایت مبدأ دسترسی خودکار را محدود کرده باشد). لطفاً ویدیو را روی گوشی ذخیره کنید و از بخش «فایل» آن را بررسی کنید.</string>
+
+    <!-- Results & Streaming -->
+    <string name="result_found_badge">آهنگ پیدا شد</string>
+    <string name="result_album_label">آلبوم</string>
+    <string name="result_release_label">انتشار</string>
+    <string name="result_timecode_label">زمان تطبیق</string>
+    <string name="result_label_label">ناشر</string>
+    <string name="result_listen_on">باز کردن در سرویس‌های پخش موسیقی</string>
+    <string name="result_cover_desc">کاور آلبوم آهنگ شناسایی‌شده</string>
+    <string name="service_spotify">اسپاتیفای</string>
+    <string name="service_apple_music">اپل موزیک</string>
+    <string name="service_youtube_music">یوتیوب موزیک</string>
+    <string name="service_deezer">دیزر</string>
+    <string name="service_soundcloud">ساندکلاد</string>
+    <string name="share_song_template">آهنگ شناسایی‌شده با What is this music?:\n%1$s — %2$s</string>
+    <string name="share_no_app">هیچ برنامه‌ای برای اشتراک‌گذاری روی گوشی پیدا نشد.</string>
+    <string name="open_link_error">برنامه‌ای برای باز کردن این لینک پیدا نشد.</string>
+
+    <!-- Errors & No Match -->
+    <string name="error_generic_title">خطا در تشخیص</string>
+    <string name="error_no_match_title">آهنگ پیدا نشد</string>
+    <string name="error_no_match_mic">این تکه صدا در پایگاه تشخیص پیدا نشد. لطفاً نزدیک‌تر به منبع صدا بروید یا تکه دیگری از آهنگ (مثل بخش خوانندگی یا ترجیع‌بند) را امتحان کنید.</string>
+    <string name="error_no_match_file">در بخش‌های بررسی‌شده این فایل آهنگی پیدا نشد. می‌توانید با انتخاب دستی زمان، تکه دیگری از صدا را امتحان کنید (آهنگ‌های غیررسمی، ریمیکس‌های تازه یا بعضی آثار هوش مصنوعی ممکن است هنوز ثبت نشده باشند).</string>
+    <string name="error_no_match_link">آهنگی از این لینک پیدا نشد. اگر آهنگ در ادامه ویدیو پخش می‌شود، ویدیو را ذخیره کرده و از بخش «فایل» تکه دیگری از صدا را امتحان کنید.</string>
+    <string name="error_no_internet">اتصال اینترنت برقرار نیست. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.</string>
+    <string name="error_invalid_api_key">کلید شخصی تشخیص آهنگ نامعتبر است یا دسترسی آن به پایان رسیده. لطفاً کلید خود را در بخش تنظیمات بررسی کنید.</string>
+    <string name="error_rate_limit">محدودیت تعداد درخواست کلید شما به پایان رسیده است. کمی بعد دوباره تلاش کنید یا کلید دیگری در تنظیمات وارد کنید.</string>
+    <string name="error_recording_failed">خطا در ضبط صدا با میکروفون. مطمئن شوید برنامه دیگری از میکروفون استفاده نمی‌کند و دوباره تلاش کنید.</string>
+    <string name="error_recording_too_short">مدت ضبط خیلی کوتاه بود. لطفاً حداقل ۴ ثانیه صدا ضبط کنید.</string>
+    <string name="error_network_timeout">زمان پاسخ‌گویی سرور به پایان رسید. لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.</string>
+    <string name="error_server_generic">خطا در ارتباط با سرویس تشخیص آهنگ (کد %1$s). لطفاً دوباره تلاش کنید.</string>
+    <string name="error_missing_api_key">ابتدا کلید شخصی تشخیص آهنگ را در بخش تنظیمات وارد کنید.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_key_section_title">کلید شخصی تشخیص آهنگ (AudD API)</string>
+    <string name="settings_key_status_saved">وضعیت: کلید ذخیره شده است</string>
+    <string name="settings_key_status_empty">وضعیت: کلیدی وارد نشده</string>
+    <string name="settings_key_label">کلید API شخصی</string>
+    <string name="settings_key_hint">کلید خود را از dashboard.audd.io دریافت و اینجا وارد کنید</string>
+    <string name="settings_key_save">ذخیره کلید</string>
+    <string name="settings_key_delete">حذف کلید</string>
+    <string name="settings_key_saved_toast">کلید شخصی روی گوشی ذخیره شد.</string>
+    <string name="settings_key_deleted_toast">کلید شخصی حذف شد.</string>
+    <string name="settings_key_empty_error">لطفاً ابتدا کلید API را وارد کنید.</string>
+    <string name="settings_key_show">نمایش کلید</string>
+    <string name="settings_key_hide">مخفی کردن کلید</string>
+    <string name="settings_get_key_button">دریافت کلید از audd.io</string>
+    <string name="settings_security_note">هیچ کلید پیش‌فرضی داخل کد برنامه یا مخزن گیت‌هاب وجود ندارد. کلید شما فقط به‌صورت رمزنگاری‌شده روی همین گوشی نگهداری می‌شود و به همراه پشتیبان‌گیری ابری ارسال نمی‌شود.</string>
+    <string name="settings_coverage_title">پوشش دسته‌های موسیقی</string>
+    <string name="settings_coverage_body">تمام دسته‌ها (آهنگ‌های ایرانی از همه شهرها و مناطق، ریمیکس و رپ، آهنگ‌های خارجی و آثار ساخته‌شده با هوش مصنوعی) بدون هیچ فیلتر زبانی یا منطقه‌ای بررسی می‌شوند. تشخیص نهایی به نمایه شدن اثر در پایگاه سرویس AudD بستگی دارد.</string>
+    <string name="settings_guide_title">راهنمای سریع دریافت کلید</string>
+    <string name="settings_guide_steps">۱. وارد سایت dashboard.audd.io شوید و یک حساب بسازید.\n۲. کلید API Token شخصی خود را کپی کنید.\n۳. کلید را در کادر بالا قرار دهید و دکمه «ذخیره کلید» را بزنید.</string>
+</resources>

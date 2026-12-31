@@ -1,0 +1,6 @@
+{
+  "name": "What is this music?",
+  "description": "اپلیکیشن اندروید تشخیص نام آهنگ با رابط کاربری کاملاً فارسی و راست‌به‌چپ از طریق میکروفون، فایل صوتی/ویدیویی و لینک ویدیو",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
