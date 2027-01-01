@@ -142,6 +142,7 @@ data class RecognizedTrack(
     val soundCloudUrl: String? = null,
     val source: RecognitionSource,
     val matchedSegmentLabel: String? = null,
+    val engineName: String? = null,
 )
 
 sealed interface RecognitionFailure {

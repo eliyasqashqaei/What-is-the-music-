@@ -92,8 +92,12 @@ class MainActivity : ComponentActivity() {
                     onSelectTab = viewModel::selectTab,
                     onOpenSettings = viewModel::openSettings,
                     onCloseSettings = viewModel::closeSettings,
-                    onSaveApiKey = viewModel::saveApiKey,
-                    onDeleteApiKey = viewModel::deleteApiKey,
+                    onSaveAcrCloud = viewModel::saveAcrCloudCredentials,
+                    onDeleteAcrCloud = viewModel::deleteAcrCloudCredentials,
+                    onSaveAuddKey = viewModel::saveAuddKey,
+                    onDeleteAuddKey = viewModel::deleteAuddKey,
+                    onSaveLinkExtractor = viewModel::saveLinkExtractorUrl,
+                    onDeleteLinkExtractor = viewModel::deleteLinkExtractorUrl,
                     onClearResult = viewModel::clearResult,
                     onConsumeMessage = viewModel::consumeMessage,
                     onSelectMicDuration = viewModel::setMicDurationSec,
@@ -156,8 +160,12 @@ fun WhatIsThisMusicApp(
     onSelectTab: (AppTab) -> Unit,
     onOpenSettings: () -> Unit,
     onCloseSettings: () -> Unit,
-    onSaveApiKey: (String) -> Unit,
-    onDeleteApiKey: () -> Unit,
+    onSaveAcrCloud: (String, String, String) -> Unit,
+    onDeleteAcrCloud: () -> Unit,
+    onSaveAuddKey: (String) -> Unit,
+    onDeleteAuddKey: () -> Unit,
+    onSaveLinkExtractor: (String) -> Unit,
+    onDeleteLinkExtractor: () -> Unit,
     onClearResult: () -> Unit,
     onConsumeMessage: () -> Unit,
     onSelectMicDuration: (Int) -> Unit,
@@ -406,13 +414,16 @@ fun WhatIsThisMusicApp(
         )
     }
 
-    // Personal API key settings bottom sheet
+    // Personal API keys & optional link extractor settings bottom sheet
     if (uiState.showSettingsSheet) {
         SettingsBottomSheet(
-            hasApiKey = uiState.hasApiKey,
-            maskedApiKey = uiState.maskedApiKey,
-            onSaveKey = onSaveApiKey,
-            onDeleteKey = onDeleteApiKey,
+            uiState = uiState,
+            onSaveAcrCloud = onSaveAcrCloud,
+            onDeleteAcrCloud = onDeleteAcrCloud,
+            onSaveAuddKey = onSaveAuddKey,
+            onDeleteAuddKey = onDeleteAuddKey,
+            onSaveLinkExtractor = onSaveLinkExtractor,
+            onDeleteLinkExtractor = onDeleteLinkExtractor,
             onDismiss = onCloseSettings,
         )
     }

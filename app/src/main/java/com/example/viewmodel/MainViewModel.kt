@@ -11,7 +11,8 @@ import com.example.R
 import com.example.audio.AudioRecorderManager
 import com.example.audio.AudioSegmentExtractor
 import com.example.audio.SegmentExtractionResult
-import com.example.data.AudDRecognitionClient
+import com.example.data.ApiCredentials
+import com.example.data.MultiEngineRecognizer
 import com.example.data.RecognitionApiOutcome
 import com.example.data.SecureApiKeyStore
 import com.example.model.AppTab
@@ -29,16 +30,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 
 data class MainUiState(
     val selectedTab: AppTab = AppTab.MICROPHONE,
-    val hasApiKey: Boolean = false,
     val apiKeyLoaded: Boolean = false,
-    val maskedApiKey: String = "",
+    val hasAuddKey: Boolean = false,
+    val maskedAuddKey: String = "",
+    val hasAcrCloud: Boolean = false,
+    val acrHostPreview: String = "",
+    val maskedAcrAccessKey: String = "",
+    val hasLinkExtractor: Boolean = false,
+    val linkExtractorPreview: String = "",
     val showSettingsSheet: Boolean = false,
     val resultState: RecognitionResultState = RecognitionResultState.Idle,
 
@@ -65,6 +70,9 @@ data class MainUiState(
     // One-shot feedback
     val messageRes: Int? = null,
 ) {
+    val hasApiKey: Boolean
+        get() = hasAuddKey || hasAcrCloud
+
     val isBusy: Boolean
         get() = isRecording || isMicAnalyzing || isFileScanning || isLinkAnalyzing || isInspectingFile
 
@@ -76,27 +84,32 @@ data class MainUiState(
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val apiKeyStore = SecureApiKeyStore(application.applicationContext)
-    private val recognitionClient = AudDRecognitionClient()
+    private val multiEngineRecognizer = MultiEngineRecognizer(application.applicationContext)
     private val recorderManager = AudioRecorderManager(application.applicationContext)
     private val segmentExtractor = AudioSegmentExtractor(application.applicationContext)
 
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
-    private var cachedApiKey: String? = null
+    private var cachedCredentials: ApiCredentials = ApiCredentials()
     private var micJob: Job? = null
     private var fileJob: Job? = null
     private var linkJob: Job? = null
 
     init {
         viewModelScope.launch {
-            apiKeyStore.apiKeyFlow.collect { key ->
-                cachedApiKey = key
+            apiKeyStore.credentialsFlow.collect { creds ->
+                cachedCredentials = creds
                 _uiState.update {
                     it.copy(
-                        hasApiKey = !key.isNullOrBlank(),
                         apiKeyLoaded = true,
-                        maskedApiKey = if (key.isNullOrBlank()) "" else Formatters.maskKey(key),
+                        hasAuddKey = creds.hasAudd,
+                        maskedAuddKey = creds.auddApiToken?.let(Formatters::maskKey).orEmpty(),
+                        hasAcrCloud = creds.hasAcrCloud,
+                        acrHostPreview = creds.acrHost.orEmpty(),
+                        maskedAcrAccessKey = creds.acrAccessKey?.let(Formatters::maskKey).orEmpty(),
+                        hasLinkExtractor = creds.hasLinkExtractor,
+                        linkExtractorPreview = creds.linkExtractorUrl.orEmpty(),
                     )
                 }
             }
@@ -126,27 +139,68 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(messageRes = null) }
     }
 
-    fun saveApiKey(rawKey: String) {
+    // -------------------------------------------------------------------------
+    // Credentials Management (All encrypted locally in Android Keystore)
+    // -------------------------------------------------------------------------
+
+    fun saveAuddKey(rawKey: String) {
         val trimmed = rawKey.trim()
         if (trimmed.isEmpty()) {
             _uiState.update { it.copy(messageRes = R.string.settings_key_empty_error) }
             return
         }
         viewModelScope.launch {
-            apiKeyStore.saveApiKey(trimmed)
-            _uiState.update {
-                it.copy(
-                    messageRes = R.string.settings_key_saved_toast,
-                    showSettingsSheet = false,
-                )
+            apiKeyStore.saveAuddToken(trimmed)
+            _uiState.update { it.copy(messageRes = R.string.settings_key_saved_toast) }
+        }
+    }
+
+    fun deleteAuddKey() {
+        viewModelScope.launch {
+            apiKeyStore.clearAuddToken()
+            _uiState.update { it.copy(messageRes = R.string.settings_key_deleted_toast) }
+        }
+    }
+
+    fun saveAcrCloudCredentials(host: String, accessKey: String, accessSecret: String) {
+        if (host.isBlank() || accessKey.isBlank() || accessSecret.isBlank()) {
+            _uiState.update { it.copy(messageRes = R.string.settings_acr_incomplete_error) }
+            return
+        }
+        viewModelScope.launch {
+            apiKeyStore.saveAcrCloudCredentials(host, accessKey, accessSecret)
+            _uiState.update { it.copy(messageRes = R.string.settings_acr_saved_toast) }
+        }
+    }
+
+    fun deleteAcrCloudCredentials() {
+        viewModelScope.launch {
+            apiKeyStore.clearAcrCloudCredentials()
+            _uiState.update { it.copy(messageRes = R.string.settings_acr_deleted_toast) }
+        }
+    }
+
+    fun saveLinkExtractorUrl(rawUrl: String) {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isNotEmpty() && !Formatters.isValidHttpUrl(trimmed)) {
+            _uiState.update { it.copy(messageRes = R.string.settings_extractor_invalid_error) }
+            return
+        }
+        viewModelScope.launch {
+            if (trimmed.isEmpty()) {
+                apiKeyStore.clearLinkExtractorUrl()
+                _uiState.update { it.copy(messageRes = R.string.settings_extractor_deleted_toast) }
+            } else {
+                apiKeyStore.saveLinkExtractorUrl(trimmed)
+                _uiState.update { it.copy(messageRes = R.string.settings_extractor_saved_toast) }
             }
         }
     }
 
-    fun deleteApiKey() {
+    fun deleteLinkExtractorUrl() {
         viewModelScope.launch {
-            apiKeyStore.clearApiKey()
-            _uiState.update { it.copy(messageRes = R.string.settings_key_deleted_toast) }
+            apiKeyStore.clearLinkExtractorUrl()
+            _uiState.update { it.copy(messageRes = R.string.settings_extractor_deleted_toast) }
         }
     }
 
@@ -161,7 +215,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startMicrophoneRecognition() {
         if (_uiState.value.isBusy) return
-        val apiKey = resolveKeyOrPrompt() ?: return
+        val creds = resolveCredentialsOrPrompt() ?: return
         if (!hasInternetConnection()) {
             _uiState.update { it.copy(resultState = RecognitionResultState.Failed(RecognitionFailure.NoInternet)) }
             return
@@ -200,7 +254,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     delay(85L)
                 }
-                finishRecordingAndRecognize(apiKey)
+                finishRecordingAndRecognize(creds)
             } catch (_: CancellationException) {
                 recorderManager.stopAndDelete()
                 _uiState.update {
@@ -217,7 +271,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun stopMicrophoneEarlyAndRecognize() {
         if (!_uiState.value.isRecording) return
-        val apiKey = cachedApiKey?.takeIf { it.isNotBlank() } ?: run {
+        val creds = cachedCredentials.takeIf { it.hasAnyRecognitionEngine } ?: run {
             cancelMicrophone()
             openSettings()
             return
@@ -237,7 +291,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         micJob = viewModelScope.launch {
-            finishRecordingAndRecognize(apiKey)
+            finishRecordingAndRecognize(creds)
         }
     }
 
@@ -255,7 +309,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private suspend fun finishRecordingAndRecognize(apiKey: String) {
+    private suspend fun finishRecordingAndRecognize(creds: ApiCredentials) {
         val capturedFile: File? = recorderManager.stopAndGetFile()
         if (capturedFile == null) {
             _uiState.update {
@@ -277,10 +331,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         try {
-            val outcome = recognitionClient.recognizeAudioFile(
+            val outcome = multiEngineRecognizer.recognizeAudioFile(
                 file = capturedFile,
                 mimeType = "audio/mp4",
-                apiKey = apiKey,
+                credentials = creds,
                 source = RecognitionSource.MICROPHONE,
                 segmentLabel = null,
             )
@@ -298,7 +352,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // -------------------------------------------------------------------------
-    // File Flow (Automatic multi-segment scanning + manual segment retry)
+    // File Flow (Automatic multi-segment scanning + multi-engine bot pipeline)
     // -------------------------------------------------------------------------
 
     fun onFilePicked(uri: Uri) {
@@ -343,20 +397,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun startAutoFileRecognition() {
         val media = _uiState.value.selectedFile ?: return
         if (_uiState.value.isBusy) return
-        val apiKey = resolveKeyOrPrompt() ?: return
+        val creds = resolveCredentialsOrPrompt() ?: return
         if (!hasInternetConnection()) {
             _uiState.update { it.copy(resultState = RecognitionResultState.Failed(RecognitionFailure.NoInternet)) }
             return
         }
 
         val windows = SegmentPlanner.planAutoSegments(media.durationMs)
-        runFileWindows(media, windows, apiKey)
+        runFileWindows(media, windows, creds)
     }
 
     fun startManualSegmentRecognition() {
         val media = _uiState.value.selectedFile ?: return
         if (_uiState.value.isBusy) return
-        val apiKey = resolveKeyOrPrompt() ?: return
+        val creds = resolveCredentialsOrPrompt() ?: return
         if (!hasInternetConnection()) {
             _uiState.update { it.copy(resultState = RecognitionResultState.Failed(RecognitionFailure.NoInternet)) }
             return
@@ -364,7 +418,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         val startMs = (_uiState.value.manualStartSec * 1000f).toLong()
         val window = SegmentPlanner.planSingleSegment(startMs, media.durationMs)
-        runFileWindows(media, listOf(window), apiKey)
+        runFileWindows(media, listOf(window), creds)
     }
 
     fun cancelFileRecognition() {
@@ -381,7 +435,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun runFileWindows(
         media: SelectedMediaFile,
         windows: List<com.example.model.AudioSegmentWindow>,
-        apiKey: String,
+        creds: ApiCredentials,
     ) {
         _uiState.update {
             it.copy(
@@ -436,10 +490,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                                     )
                                 }
                                 val segmentLabel = "${Formatters.formatDurationMs(window.startMs)} تا ${Formatters.formatDurationMs(window.endMs)}"
-                                val outcome = recognitionClient.recognizeAudioFile(
+                                val outcome = multiEngineRecognizer.recognizeAudioFile(
                                     file = segment.file,
                                     mimeType = segment.mimeType,
-                                    apiKey = apiKey,
+                                    credentials = creds,
                                     source = RecognitionSource.FILE,
                                     segmentLabel = segmentLabel,
                                 )
@@ -453,7 +507,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                                     }
                                     is RecognitionApiOutcome.Failure -> {
                                         lastFailure = outcome.failure
-                                        // Only keep trying next segments if this slice simply had no match.
                                         if (outcome.failure !is RecognitionFailure.NoMatch) {
                                             break
                                         }
@@ -488,7 +541,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // -------------------------------------------------------------------------
-    // Link Flow
+    // Link Flow (Optional yt-dlp Extractor -> ACRCloud/AudD OR Direct AudD URL)
     // -------------------------------------------------------------------------
 
     fun onLinkChanged(newLink: String) {
@@ -519,7 +572,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             return
         }
-        val apiKey = resolveKeyOrPrompt() ?: return
+        val creds = resolveCredentialsOrPrompt() ?: return
         if (!hasInternetConnection()) {
             _uiState.update {
                 it.copy(resultState = RecognitionResultState.Failed(RecognitionFailure.NoInternet))
@@ -536,7 +589,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         linkJob = viewModelScope.launch {
             try {
-                val outcome = recognitionClient.recognizeMediaUrl(rawUrl, apiKey)
+                val outcome = multiEngineRecognizer.recognizeMediaUrl(rawUrl, creds)
                 applyOutcome(outcome)
             } catch (_: CancellationException) {
                 // Cancelled cleanly.
@@ -580,9 +633,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun resolveKeyOrPrompt(): String? {
-        val current = cachedApiKey?.takeIf { it.isNotBlank() }
-        if (current != null) return current
+    private fun resolveCredentialsOrPrompt(): ApiCredentials? {
+        val current = cachedCredentials
+        if (current.hasAnyRecognitionEngine) return current
         _uiState.update {
             it.copy(
                 resultState = RecognitionResultState.Failed(RecognitionFailure.MissingApiKey),

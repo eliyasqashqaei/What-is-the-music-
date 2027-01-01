@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.data.AcrCloudRecognitionClient
 import com.example.data.AudDRecognitionClient
 import com.example.data.RecognitionApiOutcome
 import com.example.model.RecognitionFailure
@@ -132,5 +133,75 @@ class ExampleUnitTest {
             RecognitionSource.LINK,
         )
         assertEquals(RecognitionFailure.LinkAudioUnreadable, (linkFail as RecognitionApiOutcome.Failure).failure)
+    }
+
+    @Test
+    fun acrClient_signatureAndHostNormalization() {
+        val client = AcrCloudRecognitionClient()
+        assertEquals(
+            "identify-eu-west-1.acrcloud.com",
+            client.normalizeHost("https://identify-eu-west-1.acrcloud.com/v1/identify"),
+        )
+        val sig1 = client.computeSignature("key123", "secret456", "1700000000")
+        val sig2 = client.computeSignature("key123", "secret456", "1700000000")
+        val sig3 = client.computeSignature("key123", "secret456", "1700000001")
+        assertTrue(sig1.isNotBlank())
+        assertEquals(sig1, sig2)
+        assertFalse(sig1 == sig3)
+    }
+
+    @Test
+    fun acrClient_parsesMatchAndErrors() {
+        val client = AcrCloudRecognitionClient()
+        val matchJson = """
+            {
+              "status": {"code": 0, "msg": "Success"},
+              "metadata": {
+                "music": [
+                  {
+                    "title": "Niloofar",
+                    "artists": [{"name": "Homayoun Shajarian"}],
+                    "album": {"name": "Iranian Night"},
+                    "release_date": "2022-05-01",
+                    "play_offset_ms": 42000,
+                    "external_metadata": {
+                      "spotify": {"track": {"id": "sp123"}},
+                      "deezer": {"track": {"id": "998877"}},
+                      "youtube": {"vid": "yt456"}
+                    }
+                  }
+                ]
+              }
+            }
+        """.trimIndent()
+        val ok = client.parseResponse(matchJson, RecognitionSource.FILE, "۰۰:۰۰ تا ۰۰:۱۲")
+        assertTrue(ok is RecognitionApiOutcome.Success)
+        val track = (ok as RecognitionApiOutcome.Success).track
+        assertEquals("Niloofar", track.title)
+        assertEquals("Homayoun Shajarian", track.artist)
+        assertEquals("Iranian Night", track.album)
+        assertEquals("ACRCloud", track.engineName)
+        assertEquals("https://open.spotify.com/track/sp123", track.spotifyUrl)
+        assertEquals("https://www.deezer.com/track/998877", track.deezerUrl)
+        assertEquals("https://music.youtube.com/watch?v=yt456", track.youtubeMusicUrl)
+        assertEquals("۰۰:۴۲", track.timecode)
+
+        val noMatch = client.parseResponse(
+            """{"status":{"code":1001,"msg":"No result"}}""",
+            RecognitionSource.FILE,
+        )
+        assertEquals(RecognitionFailure.NoMatch(RecognitionSource.FILE), (noMatch as RecognitionApiOutcome.Failure).failure)
+
+        val badKey = client.parseResponse(
+            """{"status":{"code":3014,"msg":"Invalid signature"}}""",
+            RecognitionSource.FILE,
+        )
+        assertEquals(RecognitionFailure.InvalidApiKey, (badKey as RecognitionApiOutcome.Failure).failure)
+
+        val rateLimit = client.parseResponse(
+            """{"status":{"code":3003,"msg":"Limit exceeded"}}""",
+            RecognitionSource.FILE,
+        )
+        assertEquals(RecognitionFailure.RateLimitExceeded, (rateLimit as RecognitionApiOutcome.Failure).failure)
     }
 }

@@ -255,6 +255,7 @@ class AudDRecognitionClient(
             soundCloudUrl = soundCloudUrl,
             source = source,
             matchedSegmentLabel = segmentLabel,
+            engineName = ENGINE_NAME,
         )
         return RecognitionApiOutcome.Success(track)
     }
@@ -310,6 +311,7 @@ class AudDRecognitionClient(
     }
 
     companion object {
+        const val ENGINE_NAME = "AudD"
         const val DEFAULT_ENDPOINT = "https://api.audd.io/"
         private const val RETURN_FIELDS = "apple_music,spotify,deezer"
 

@@ -24,35 +24,122 @@ private val Context.recognitionDataStore: DataStore<Preferences> by preferencesD
     name = "recognition_settings"
 )
 
+data class ApiCredentials(
+    val auddApiToken: String? = null,
+    val acrHost: String? = null,
+    val acrAccessKey: String? = null,
+    val acrAccessSecret: String? = null,
+    val linkExtractorUrl: String? = null,
+) {
+    val hasAudd: Boolean
+        get() = !auddApiToken.isNullOrBlank()
+
+    val hasAcrCloud: Boolean
+        get() = !acrHost.isNullOrBlank() &&
+            !acrAccessKey.isNullOrBlank() &&
+            !acrAccessSecret.isNullOrBlank()
+
+    val hasAnyRecognitionEngine: Boolean
+        get() = hasAudd || hasAcrCloud
+
+    val hasLinkExtractor: Boolean
+        get() = !linkExtractorUrl.isNullOrBlank()
+}
+
 /**
- * Stores ONLY the user's personal music recognition API key locally on device,
- * encrypted with an Android Keystore AES/GCM key. No default key exists in code or repo.
+ * Stores ONLY the user's personal music recognition API credentials locally on device,
+ * encrypted with an Android Keystore AES/GCM key. No default keys exist in code or repo.
  */
 class SecureApiKeyStore(private val context: Context) {
 
-    private val apiKeyPref = stringPreferencesKey("encrypted_audd_api_token")
+    private val auddTokenPref = stringPreferencesKey("encrypted_audd_api_token")
+    private val acrHostPref = stringPreferencesKey("encrypted_acr_host")
+    private val acrAccessKeyPref = stringPreferencesKey("encrypted_acr_access_key")
+    private val acrAccessSecretPref = stringPreferencesKey("encrypted_acr_access_secret")
+    private val linkExtractorPref = stringPreferencesKey("encrypted_link_extractor_url")
 
-    val apiKeyFlow: Flow<String?> = context.recognitionDataStore.data.map { prefs ->
-        val encoded = prefs[apiKeyPref] ?: return@map null
-        decrypt(encoded)
+    val credentialsFlow: Flow<ApiCredentials> = context.recognitionDataStore.data.map { prefs ->
+        ApiCredentials(
+            auddApiToken = prefs[auddTokenPref]?.let { decrypt(it) },
+            acrHost = prefs[acrHostPref]?.let { decrypt(it) },
+            acrAccessKey = prefs[acrAccessKeyPref]?.let { decrypt(it) },
+            acrAccessSecret = prefs[acrAccessSecretPref]?.let { decrypt(it) },
+            linkExtractorUrl = prefs[linkExtractorPref]?.let { decrypt(it) },
+        )
     }
 
-    suspend fun saveApiKey(rawKey: String) = withContext(Dispatchers.IO) {
+    suspend fun saveAuddToken(rawKey: String) = withContext(Dispatchers.IO) {
         val trimmed = rawKey.trim()
         if (trimmed.isEmpty()) {
-            clearApiKey()
+            clearAuddToken()
             return@withContext
         }
         val encrypted = encrypt(trimmed)
         context.recognitionDataStore.edit { prefs ->
-            prefs[apiKeyPref] = encrypted
+            prefs[auddTokenPref] = encrypted
         }
     }
 
-    suspend fun clearApiKey() = withContext(Dispatchers.IO) {
+    suspend fun clearAuddToken() = withContext(Dispatchers.IO) {
         context.recognitionDataStore.edit { prefs ->
-            prefs.remove(apiKeyPref)
+            prefs.remove(auddTokenPref)
         }
+    }
+
+    suspend fun saveAcrCloudCredentials(
+        rawHost: String,
+        rawAccessKey: String,
+        rawAccessSecret: String,
+    ) = withContext(Dispatchers.IO) {
+        val cleanHost = normalizeHost(rawHost)
+        val cleanKey = rawAccessKey.trim()
+        val cleanSecret = rawAccessSecret.trim()
+        if (cleanHost.isEmpty() || cleanKey.isEmpty() || cleanSecret.isEmpty()) {
+            clearAcrCloudCredentials()
+            return@withContext
+        }
+        val encHost = encrypt(cleanHost)
+        val encKey = encrypt(cleanKey)
+        val encSecret = encrypt(cleanSecret)
+        context.recognitionDataStore.edit { prefs ->
+            prefs[acrHostPref] = encHost
+            prefs[acrAccessKeyPref] = encKey
+            prefs[acrAccessSecretPref] = encSecret
+        }
+    }
+
+    suspend fun clearAcrCloudCredentials() = withContext(Dispatchers.IO) {
+        context.recognitionDataStore.edit { prefs ->
+            prefs.remove(acrHostPref)
+            prefs.remove(acrAccessKeyPref)
+            prefs.remove(acrAccessSecretPref)
+        }
+    }
+
+    suspend fun saveLinkExtractorUrl(rawUrl: String) = withContext(Dispatchers.IO) {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isEmpty()) {
+            clearLinkExtractorUrl()
+            return@withContext
+        }
+        val encrypted = encrypt(trimmed)
+        context.recognitionDataStore.edit { prefs ->
+            prefs[linkExtractorPref] = encrypted
+        }
+    }
+
+    suspend fun clearLinkExtractorUrl() = withContext(Dispatchers.IO) {
+        context.recognitionDataStore.edit { prefs ->
+            prefs.remove(linkExtractorPref)
+        }
+    }
+
+    private fun normalizeHost(raw: String): String {
+        return raw.trim()
+            .removePrefix("https://")
+            .removePrefix("http://")
+            .substringBefore('/')
+            .trim()
     }
 
     private fun getOrCreateSecretKey(): SecretKey {

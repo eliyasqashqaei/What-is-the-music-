@@ -15,8 +15,8 @@
     <string name="action_recognize_another">تشخیص آهنگ دیگر</string>
 
     <!-- Global banners & categories -->
-    <string name="api_key_missing_banner_title">کلید شخصی تشخیص آهنگ تنظیم نشده است</string>
-    <string name="api_key_missing_banner_body">برای تشخیص واقعی آهنگ، کلید شخصی سرویس AudD را در بخش تنظیمات وارد کنید.</string>
+    <string name="api_key_missing_banner_title">کلید تشخیص آهنگ تنظیم نشده است</string>
+    <string name="api_key_missing_banner_body">در بخش تنظیمات، کلید رایگان ACRCloud یا AudD را وارد کنید تا تشخیص واقعی فعال شود.</string>
     <string name="supported_categories_label">پشتیبانی یکسان از آهنگ‌های ایرانی، رپ، ریمیکس، خارجی و هوش مصنوعی</string>
 
     <!-- Microphone Screen -->
@@ -34,6 +34,9 @@
     <string name="mic_permission_open_app_settings">باز کردن تنظیمات گوشی</string>
     <string name="mic_not_available">این دستگاه میکروفون ندارد. می‌توانید از بخش «فایل» یا «لینک» استفاده کنید.</string>
     <string name="mic_tip">برای نتیجه بهتر، بخش واضح و پرصدای آهنگ (مثل ترجیع‌بند) را پخش کنید.</string>
+    <string name="mic_google_song_search">جستجو با خود گوگل</string>
+    <string name="mic_google_song_search_hint">برنامه گوگل را باز می‌کند و نتیجه داخل همان گوگل نمایش داده می‌شود.</string>
+    <string name="mic_google_app_missing">برنامه گوگل روی این گوشی پیدا نشد.</string>
 
     <!-- File Screen -->
     <string name="file_headline">تشخیص از فایل صوتی یا ویدیو</string>
@@ -74,6 +77,7 @@
 
     <!-- Results & Streaming -->
     <string name="result_found_badge">آهنگ پیدا شد</string>
+    <string name="result_engine_label">موتور تشخیص: %1$s</string>
     <string name="result_album_label">آلبوم</string>
     <string name="result_release_label">انتشار</string>
     <string name="result_timecode_label">زمان تطبیق</string>
@@ -96,32 +100,58 @@
     <string name="error_no_match_file">در بخش‌های بررسی‌شده این فایل آهنگی پیدا نشد. می‌توانید با انتخاب دستی زمان، تکه دیگری از صدا را امتحان کنید (آهنگ‌های غیررسمی، ریمیکس‌های تازه یا بعضی آثار هوش مصنوعی ممکن است هنوز ثبت نشده باشند).</string>
     <string name="error_no_match_link">آهنگی از این لینک پیدا نشد. اگر آهنگ در ادامه ویدیو پخش می‌شود، ویدیو را ذخیره کرده و از بخش «فایل» تکه دیگری از صدا را امتحان کنید.</string>
     <string name="error_no_internet">اتصال اینترنت برقرار نیست. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.</string>
-    <string name="error_invalid_api_key">کلید شخصی تشخیص آهنگ نامعتبر است یا دسترسی آن به پایان رسیده. لطفاً کلید خود را در بخش تنظیمات بررسی کنید.</string>
-    <string name="error_rate_limit">محدودیت تعداد درخواست کلید شما به پایان رسیده است. کمی بعد دوباره تلاش کنید یا کلید دیگری در تنظیمات وارد کنید.</string>
+    <string name="error_invalid_api_key">یکی از کلیدهای تشخیص آهنگ نامعتبر است یا دسترسی آن به پایان رسیده. لطفاً کلیدها را در بخش تنظیمات بررسی کنید.</string>
+    <string name="error_rate_limit">محدودیت تعداد درخواست کلید شما به پایان رسیده است. کمی بعد دوباره تلاش کنید یا موتور/کلید دیگری در تنظیمات وارد کنید.</string>
     <string name="error_recording_failed">خطا در ضبط صدا با میکروفون. مطمئن شوید برنامه دیگری از میکروفون استفاده نمی‌کند و دوباره تلاش کنید.</string>
     <string name="error_recording_too_short">مدت ضبط خیلی کوتاه بود. لطفاً حداقل ۴ ثانیه صدا ضبط کنید.</string>
     <string name="error_network_timeout">زمان پاسخ‌گویی سرور به پایان رسید. لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.</string>
     <string name="error_server_generic">خطا در ارتباط با سرویس تشخیص آهنگ (کد %1$s). لطفاً دوباره تلاش کنید.</string>
-    <string name="error_missing_api_key">ابتدا کلید شخصی تشخیص آهنگ را در بخش تنظیمات وارد کنید.</string>
+    <string name="error_missing_api_key">ابتدا حداقل یکی از کلیدهای رایگان ACRCloud یا AudD را در بخش تنظیمات وارد کنید.</string>
 
     <!-- Settings -->
     <string name="settings_title">تنظیمات</string>
-    <string name="settings_key_section_title">کلید شخصی تشخیص آهنگ (AudD API)</string>
-    <string name="settings_key_status_saved">وضعیت: کلید ذخیره شده است</string>
-    <string name="settings_key_status_empty">وضعیت: کلیدی وارد نشده</string>
-    <string name="settings_key_label">کلید API شخصی</string>
-    <string name="settings_key_hint">کلید خود را از dashboard.audd.io دریافت و اینجا وارد کنید</string>
-    <string name="settings_key_save">ذخیره کلید</string>
-    <string name="settings_key_delete">حذف کلید</string>
-    <string name="settings_key_saved_toast">کلید شخصی روی گوشی ذخیره شد.</string>
-    <string name="settings_key_deleted_toast">کلید شخصی حذف شد.</string>
-    <string name="settings_key_empty_error">لطفاً ابتدا کلید API را وارد کنید.</string>
+    <string name="settings_pipeline_note">اپ به‌صورت خودکار مثل ربات‌های تشخیص آهنگ عمل می‌کند: اگر هر دو موتور تنظیم شوند، ابتدا ACRCloud و سپس AudD بررسی می‌شود.</string>
+    <string name="settings_key_status_saved">تنظیم‌شده</string>
+    <string name="settings_key_status_empty">تنظیم‌نشده</string>
     <string name="settings_key_show">نمایش کلید</string>
     <string name="settings_key_hide">مخفی کردن کلید</string>
-    <string name="settings_get_key_button">دریافت کلید از audd.io</string>
-    <string name="settings_security_note">هیچ کلید پیش‌فرضی داخل کد برنامه یا مخزن گیت‌هاب وجود ندارد. کلید شما فقط به‌صورت رمزنگاری‌شده روی همین گوشی نگهداری می‌شود و به همراه پشتیبان‌گیری ابری ارسال نمی‌شود.</string>
+    <string name="settings_key_save">ذخیره</string>
+    <string name="settings_key_delete">حذف</string>
+
+    <!-- ACRCloud -->
+    <string name="settings_acr_title">۱. کلید ACRCloud (پیشنهادی — روش ربات‌ها)</string>
+    <string name="settings_acr_badge">تست رایگان ۱۴ روزه</string>
+    <string name="settings_acr_host_label">Host (آدرس سرور پروژه)</string>
+    <string name="settings_acr_host_hint">identify-eu-west-1.acrcloud.com</string>
+    <string name="settings_acr_access_key_label">Access Key</string>
+    <string name="settings_acr_access_secret_label">Access Secret</string>
+    <string name="settings_acr_get_button">باز کردن console.acrcloud.com</string>
+    <string name="settings_acr_guide">آموزش گرفتن کلید رایگان ACRCloud:\n۱. در سایت console.acrcloud.com ثبت‌نام کنید (بدون نیاز به کارت بانکی، ۱۴ روز تست رایگان).\n۲. وارد Projects شوید و یک پروژه جدید از نوع Audio &amp; Video Recognition بسازید.\n۳. منبع داده را روی ACRCloud Music بگذارید.\n۴. سه مقدار Host، Access Key و Access Secret را کپی کرده و اینجا ذخیره کنید.</string>
+    <string name="settings_acr_incomplete_error">لطفاً هر سه مقدار Host، Access Key و Access Secret را کامل وارد کنید.</string>
+    <string name="settings_acr_saved_toast">اطلاعات ACRCloud روی گوشی ذخیره شد.</string>
+    <string name="settings_acr_deleted_toast">اطلاعات ACRCloud حذف شد.</string>
+
+    <!-- AudD -->
+    <string name="settings_key_section_title">۲. کلید AudD API (پشتیبان و لینک مستقیم)</string>
+    <string name="settings_audd_badge">۳۰۰ تست رایگان</string>
+    <string name="settings_key_label">API Token شخصی</string>
+    <string name="settings_key_hint">کلید خود را از dashboard.audd.io وارد کنید</string>
+    <string name="settings_key_saved_toast">کلید AudD روی گوشی ذخیره شد.</string>
+    <string name="settings_key_deleted_toast">کلید AudD حذف شد.</string>
+    <string name="settings_key_empty_error">لطفاً ابتدا کلید API را وارد کنید.</string>
+    <string name="settings_get_key_button">باز کردن dashboard.audd.io</string>
+    <string name="settings_guide_steps">آموزش گرفتن کلید رایگان AudD:\n۱. وارد dashboard.audd.io شوید و یک حساب رایگان بسازید (بدون کارت بانکی).\n۲. در صفحه داشبورد، مقدار API Token شخصی خود را کپی کنید (۳۰۰ درخواست تست رایگان).\n۳. کلید را در کادر بالا قرار دهید و دکمه «ذخیره» را بزنید.</string>
+
+    <!-- Optional Link Extractor -->
+    <string name="settings_extractor_title">۳. سرور استخراج صدا از لینک (اختیاری)</string>
+    <string name="settings_extractor_label">آدرس HTTPS سرویس استخراج صدا</string>
+    <string name="settings_extractor_hint">https://your-server.example/extract</string>
+    <string name="settings_extractor_guide">ربات‌های تلگرامی برای لینک‌های یوتیوب، اینستاگرام و تیک‌تاک از یک سرور کوچک با ابزار yt-dlp استفاده می‌کنند تا صدا را جدا کرده و به ACRCloud/AudD بفرستند. اگر چنین آدرس HTTPS شخصی دارید اینجا وارد کنید (خروجی باید فایل audio/* یا JSON شامل audioUrl باشد). بدون آن هم لینک‌ها مستقیم به AudD فرستاده می‌شوند.</string>
+    <string name="settings_extractor_invalid_error">لطفاً یک آدرس معتبر که با https:// یا http:// شروع می‌شود وارد کنید.</string>
+    <string name="settings_extractor_saved_toast">آدرس سرویس استخراج صدا ذخیره شد.</string>
+    <string name="settings_extractor_deleted_toast">آدرس سرویس استخراج صدا حذف شد.</string>
+
+    <string name="settings_security_note">هیچ کلید پیش‌فرضی داخل کد برنامه یا مخزن گیت‌هاب وجود ندارد. تمام کلیدها فقط به‌صورت رمزنگاری‌شده با Android Keystore روی همین گوشی نگهداری می‌شوند.</string>
     <string name="settings_coverage_title">پوشش دسته‌های موسیقی</string>
-    <string name="settings_coverage_body">تمام دسته‌ها (آهنگ‌های ایرانی از همه شهرها و مناطق، ریمیکس و رپ، آهنگ‌های خارجی و آثار ساخته‌شده با هوش مصنوعی) بدون هیچ فیلتر زبانی یا منطقه‌ای بررسی می‌شوند. تشخیص نهایی به نمایه شدن اثر در پایگاه سرویس AudD بستگی دارد.</string>
-    <string name="settings_guide_title">راهنمای سریع دریافت کلید</string>
-    <string name="settings_guide_steps">۱. وارد سایت dashboard.audd.io شوید و یک حساب بسازید.\n۲. کلید API Token شخصی خود را کپی کنید.\n۳. کلید را در کادر بالا قرار دهید و دکمه «ذخیره کلید» را بزنید.</string>
+    <string name="settings_coverage_body">تمام دسته‌ها (آهنگ‌های ایرانی از همه شهرها و مناطق، ریمیکس و رپ، آهنگ‌های خارجی و آثار ساخته‌شده با هوش مصنوعی) بدون هیچ فیلتر زبانی یا منطقه‌ای بررسی می‌شوند. تشخیص نهایی به نمایه شدن اثر در دیتابیس ACRCloud یا AudD بستگی دارد.</string>
 </resources>
